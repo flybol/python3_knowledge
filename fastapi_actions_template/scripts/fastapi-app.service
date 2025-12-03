@@ -1,0 +1,28 @@
+[Unit]
+Description=FastAPI Application (uv + uvicorn)
+After=network.target
+
+[Service]
+User=deploy
+Group=deploy
+
+# ✅ 指定 uv 运行时所在目录（就是你的项目根 / 有 pyproject.toml 的目录）
+WorkingDirectory=/var/www/fastapi_actions_template/backend
+
+# 确保 PATH 里有 uv
+Environment="PATH=/home/deploy/.local/bin:/home/deploy/.venv/bin"
+
+# 用 uv 启动 uvicorn（入口按你的项目改）
+ExecStart=/home/deploy/.local/bin/uv run uvicorn app.main:app \
+  --host 0.0.0.0 \
+  --port 8000 \
+  --reload
+
+Restart=always
+RestartSec=3
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
